@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "ResQHer",
+    "slug": "resqher",
+    "version": "1.0.0",
+    "sdkVersion": "54.0.0",
+    "icon": "./assets/ResQHerlogo.png",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "android": {
+      "package": "com.yourname.resqher",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/ResQHerlogo.png",
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9c3810a0-cd48-4945-82a1-660d0aa02627"
+      }
+    }
+  }
+}
