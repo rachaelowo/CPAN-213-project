@@ -10,7 +10,7 @@ export default function HomeScreen({ navigation }) {
   // Load saved user info
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', async () => {
-      const saved = await AsyncStorage.getItem("USER_PROFILE");
+      const saved = await AsyncStorage.getItem("USER_DATA");
       if (saved) setUser(JSON.parse(saved));
     });
 

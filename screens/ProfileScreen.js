@@ -17,7 +17,6 @@ export default function ProfileScreen({ navigation }) {
 
   const [emergencyContacts, setEmergencyContacts] = useState([]);
 
-  // ---------- ANIMATIONS ----------
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const saveAnim = useRef(new Animated.Value(1)).current;
   const slideAnim = useRef([]).current;
@@ -34,17 +33,18 @@ export default function ProfileScreen({ navigation }) {
 
   const loadProfile = async () => {
     try {
-      const storedProfile = await AsyncStorage.getItem("USER_PROFILE");
-      const storedContacts = await AsyncStorage.getItem("EMERGENCY_CONTACTS");
-
-      if (storedProfile) {
-        const user = JSON.parse(storedProfile);
+      // 🔹 Load the registered user
+      const storedUser = await AsyncStorage.getItem("USER_DATA");
+      if (storedUser) {
+        const user = JSON.parse(storedUser);
         setName(user.name || "");
         setEmail(user.email || "");
         setPhone(user.phone || "");
-        setPhoto(user.avatar || null);
+        setPhoto(user.avatar || null); // optional, if you allow profile photo
       }
 
+      // 🔹 Load emergency contacts if available
+      const storedContacts = await AsyncStorage.getItem("EMERGENCY_CONTACTS");
       if (storedContacts) {
         const list = JSON.parse(storedContacts);
         setEmergencyContacts(list);
@@ -71,7 +71,6 @@ export default function ProfileScreen({ navigation }) {
     }
   };
 
-  // PICK IMAGE
   const pickImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -94,14 +93,8 @@ export default function ProfileScreen({ navigation }) {
 
   const saveProfile = async () => {
     try {
-      const profile = {
-        name,
-        email,
-        phone,
-        avatar: photo
-      };
-
-      await AsyncStorage.setItem("USER_PROFILE", JSON.stringify(profile));
+      const profile = { name, email, phone, avatar: photo };
+      await AsyncStorage.setItem("USER_DATA", JSON.stringify(profile));
       await AsyncStorage.setItem("EMERGENCY_CONTACTS", JSON.stringify(emergencyContacts));
 
       Animated.sequence([
@@ -110,7 +103,7 @@ export default function ProfileScreen({ navigation }) {
       ]).start();
 
       Alert.alert("Saved!", "Your profile has been updated.");
-      navigation.navigate("Home"); // optional: go back to Home
+      navigation.navigate("Home");
     } catch (error) {
       console.log("SAVE ERROR:", error);
     }
@@ -151,17 +144,11 @@ export default function ProfileScreen({ navigation }) {
 
       <Text style={styles.title}>Your Profile</Text>
 
-      {/* PROFILE PICTURE */}
       <View style={{ alignItems: "center", marginBottom: 20 }}>
         <Image
-          source={
-            photo
-              ? { uri: photo }
-              : require("../assets/profile-avatar.png")
-          }
+          source={ photo ? { uri: photo } : require("../assets/profile-avatar.png") }
           style={styles.avatar}
         />
-
         <TouchableOpacity style={styles.photoBtn} onPress={pickImage}>
           <Text style={styles.photoText}>Change Profile Photo</Text>
         </TouchableOpacity>
@@ -229,61 +216,18 @@ export default function ProfileScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: "#e4c7e0" },
   title: { fontSize: 28, fontWeight: "bold", marginBottom: 15, marginTop: 50 },
-
-  avatar: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    borderWidth: 3,
-    borderColor: "#77429e",
-  },
-
-  photoBtn: {
-    backgroundColor: "#341b5d",
-    padding: 8,
-    borderRadius: 8,
-    marginTop: 10
-  },
-  photoText: {
-    color: "#fff",
-    fontSize: 14,
-  },
-
+  avatar: { width: 120, height: 120, borderRadius: 60, borderWidth: 3, borderColor: "#77429e" },
+  photoBtn: { backgroundColor: "#341b5d", padding: 8, borderRadius: 8, marginTop: 10 },
+  photoText: { color: "#fff", fontSize: 14 },
   label: { marginTop: 10, fontWeight: "bold" },
-  input: {
-    backgroundColor: "#f1f1f1",
-    padding: 12,
-    borderRadius: 10,
-    marginTop: 5
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginTop: 20
-  },
-  addBtn: {
-    backgroundColor: "#341b5d",
-    padding: 10,
-    borderRadius: 8,
-    marginTop: 10
-  },
+  input: { backgroundColor: "#f1f1f1", padding: 12, borderRadius: 10, marginTop: 5 },
+  sectionTitle: { fontSize: 18, fontWeight: "bold", marginTop: 20 },
+  addBtn: { backgroundColor: "#341b5d", padding: 10, borderRadius: 8, marginTop: 10 },
   addText: { color: "#fff", textAlign: "center" },
-  contactCard: {
-    backgroundColor: "#f1faee",
-    padding: 10,
-    marginTop: 15,
-    borderRadius: 6,
-    flexDirection: "row",
-    justifyContent: "space-between"
-  },
+  contactCard: { backgroundColor: "#f1faee", padding: 10, marginTop: 15, borderRadius: 6, flexDirection: "row", justifyContent: "space-between" },
   contactText: { fontSize: 16 },
   deleteBtn: { backgroundColor: "#e63946", padding: 5, borderRadius: 5 },
   deleteText: { color: "#fff" },
-  saveBtn: {
-    backgroundColor: "#e63946",
-    padding: 15,
-    borderRadius: 12,
-    marginTop: 30
-  },
+  saveBtn: { backgroundColor: "#e63946", padding: 15, borderRadius: 12, marginTop: 30 },
   saveText: { color: "#fff", fontSize: 18, textAlign: "center" }
 });

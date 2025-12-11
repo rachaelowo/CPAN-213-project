@@ -7,20 +7,25 @@ export default function LoginScreen({ navigation }) {
   const [password, setPassword] = useState("");
 
   const handleLogin = async () => {
-    const storedUser = await AsyncStorage.getItem("user");
+    try {
+      const storedUser = await AsyncStorage.getItem("USER_DATA");
 
-    if (!storedUser) {
-      alert("No account found. Please register first.");
-      return;
-    }
+      if (!storedUser) {
+        alert("No account found. Please register first.");
+        return;
+      }
 
-    const user = JSON.parse(storedUser);
+      const user = JSON.parse(storedUser);
 
-    if (user.email === email && user.password === password) {
-      await AsyncStorage.setItem("loggedIn", "true");
-      navigation.replace("Home");
-    } else {
-      alert("Incorrect email or password");
+      if (user.email === email.trim() && user.password === password) {
+        await AsyncStorage.setItem("loggedIn", "true");
+        navigation.replace("Home");
+      } else {
+        alert("Incorrect email or password");
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Login failed. Try again.");
     }
   };
 
@@ -59,7 +64,7 @@ export default function LoginScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", padding: 30 },
   title: { fontSize: 32, fontWeight: "bold", marginBottom: 30, textAlign: "center" },
-  input: { padding: 15, backgroundColor: "#eee", borderRadius: 10, marginVertical: 10 },
+  input: { padding: 15, backgroundColor: "#eee", borderRadius: 10, marginVertical: 10, color: '#000' },
   btn: { backgroundColor: "#341b5d", padding: 15, marginTop: 15, borderRadius: 10 },
   btnText: { color: "#fff", fontSize: 18, textAlign: "center" },
   link: { textAlign: "center", color: "#457b9d", marginTop: 20 }
